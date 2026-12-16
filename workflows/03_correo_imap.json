@@ -1,0 +1,87 @@
+{
+  "name": "NEXO 03 · Correo IMAP a solicitud",
+  "nodes": [
+    {
+      "id": "correo-entrante",
+      "name": "Correo entrante",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "nothing",
+        "downloadAttachments": false,
+        "format": "resolved",
+        "options": {}
+      }
+    },
+    {
+      "id": "normalizar-mensaje",
+      "name": "Normalizar mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const msg=$json;\nconst headers=msg.headers || {};\nconst id=msg.messageId || headers['message-id'];\nif (!id) throw new Error('Falta Message-ID; revisa la salida IMAP y el mapeo. No se crea un ID aleatorio.');\nconst from=msg.from?.value?.[0];\nif (!from?.address) throw new Error('No se pudo resolver el remitente IMAP. Ajusta el mapeo según la salida.');\nconst text=msg.text || msg.textPlain;\nif (!text) throw new Error('Se requiere correo con texto plano; HTML/adjuntos fuera de alcance v0.1.');\nreturn [{json:{message_id:String(id),cliente:from.name || from.address,email:from.address,texto:String(text)}}];"
+      }
+    },
+    {
+      "id": "registrar-correo",
+      "name": "Registrar correo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "url": "http://api:8000/api/requests",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Correo entrante": {
+      "main": [
+        [
+          {
+            "node": "Normalizar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Registrar correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

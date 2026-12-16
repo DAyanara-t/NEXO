@@ -1,0 +1,55 @@
+{
+  "name": "NEXO 06 · Alerta de error al operador",
+  "nodes": [
+    {
+      "id": "error-de-workflow",
+      "name": "Error de workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "avisar-operador",
+      "name": "Avisar operador",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "ventas@example.com",
+        "toEmail": "operador@example.com",
+        "subject": "NEXO: revisar ejecución fallida",
+        "emailFormat": "text",
+        "text": "={{ 'Revisa el workflow ' + $json.workflow.name + ' en n8n. Ejecución: ' + ($json.execution?.id || 'sin ID') + '. Antes de reintentar un envío comprueba la carpeta de enviados.' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error de workflow": {
+      "main": [
+        [
+          {
+            "node": "Avisar operador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

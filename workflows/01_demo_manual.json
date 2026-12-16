@@ -1,0 +1,81 @@
+{
+  "name": "NEXO 01 · Solicitud de demostración",
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "solicitud-ejemplo",
+      "name": "Solicitud ejemplo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"message_id\": \"nexo-demo-001\", \"cliente\": \"Industrias del Sur SAC\", \"email\": \"cliente@example.com\", \"texto\": \"Necesitamos una cotización de Power BI para 50 trabajadores, modalidad virtual, duración de 12 horas.\"}}];"
+      }
+    },
+    {
+      "id": "crear-solicitud",
+      "name": "Crear solicitud",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "url": "http://api:8000/api/requests",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Solicitud ejemplo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitud ejemplo": {
+      "main": [
+        [
+          {
+            "node": "Crear solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
