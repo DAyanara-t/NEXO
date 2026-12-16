@@ -1,0 +1,5 @@
+[
+  {"message_id":"ejemplo-completo","cliente":"Industrias del Sur","email":"cliente@example.com","texto":"Necesitamos una cotización de Power BI para 50 trabajadores, virtual, de 12 horas."},
+  {"message_id":"ejemplo-incompleto","cliente":"Andes SAC","email":"andes@example.com","texto":"Quisiera una cotización de Excel para 20 personas."},
+  {"message_id":"ejemplo-reclamo","cliente":"Cliente Demo","email":"demo@example.com","texto":"Quiero presentar un reclamo por el curso de Python."}
+]
